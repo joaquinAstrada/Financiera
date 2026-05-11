@@ -1,0 +1,1372 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0">
+<title>Financiera</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+/* ── RESET & BASE ── */
+*{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+html,body{height:100%;overflow:hidden}
+body{font-family:'DM Sans',system-ui,sans-serif;background:#0f0f12;color:#e8e8f0;font-size:14px}
+::-webkit-scrollbar{width:4px;height:4px}
+::-webkit-scrollbar-track{background:#18181c}
+::-webkit-scrollbar-thumb{background:#3a3a48;border-radius:2px}
+
+/* ── LAYOUT ── */
+.app{display:flex;height:100vh;overflow:hidden}
+
+/* SIDEBAR — desktop only */
+.sidebar{width:200px;background:#13131a;border-right:1px solid #23232e;display:flex;flex-direction:column;flex-shrink:0}
+.logo{padding:20px 16px 16px;border-bottom:1px solid #23232e}
+.logo-title{font-size:15px;font-weight:600;letter-spacing:-.3px}
+.logo-sub{font-size:11px;color:#6b6b80;margin-top:2px}
+.sidebar-nav{padding:10px 0;flex:1}
+.s-item{display:flex;align-items:center;gap:9px;padding:10px 16px;font-size:13px;color:#9090a8;cursor:pointer;border:none;background:none;width:100%;text-align:left;border-left:2px solid transparent;transition:all .15s}
+.s-item svg{width:15px;height:15px;flex-shrink:0;opacity:.7}
+.s-item:hover{color:#c8c8d8;background:#1a1a22}
+.s-item.active{color:#a89fff;background:#1e1c2e;border-left-color:#6c63ff;font-weight:500}
+.s-item.active svg{opacity:1}
+
+/* MAIN */
+.main{flex:1;display:flex;flex-direction:column;min-width:0;overflow:hidden}
+.topbar{padding:13px 20px;border-bottom:1px solid #23232e;display:flex;align-items:center;justify-content:space-between;background:#13131a;flex-shrink:0}
+.topbar-title{font-size:14px;font-weight:500}
+.caja-pill{display:inline-flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:11px;font-weight:500}
+.caja-pill.open{background:#14291f;color:#4ade80;border:1px solid #1f4a2e}
+.caja-pill.closed{background:#2a1c1c;color:#f87171;border:1px solid #4a2a2a}
+.caja-pill::before{content:'';width:5px;height:5px;border-radius:50%;background:currentColor;flex-shrink:0}
+
+/* CONTENT */
+.content{flex:1;overflow-y:auto;padding:16px;padding-bottom:80px}
+
+/* BOTTOM NAV — mobile only */
+.bottom-nav{display:none;position:fixed;bottom:0;left:0;right:0;background:#13131a;border-top:1px solid #23232e;z-index:100;padding-bottom:env(safe-area-inset-bottom)}
+.bnav-inner{display:flex;justify-content:space-around;padding:6px 0}
+.b-item{display:flex;flex-direction:column;align-items:center;gap:3px;padding:6px 8px;font-size:10px;font-weight:500;color:#6b6b80;cursor:pointer;border:none;background:none;min-width:52px;border-radius:8px;transition:all .15s}
+.b-item svg{width:20px;height:20px}
+.b-item.active{color:#a89fff}
+.b-item span{letter-spacing:.2px}
+
+/* SECTIONS */
+.section{display:none}.section.active{display:block}
+
+/* PAGE HEADER */
+.page-header{margin-bottom:16px}
+.page-title{font-size:18px;font-weight:600}
+.page-sub{font-size:12px;color:#6b6b80;margin-top:2px}
+
+/* CARDS */
+.card{background:#18181c;border:1px solid #23232e;border-radius:12px;padding:16px;margin-bottom:12px}
+.card-title{font-size:10px;font-weight:600;color:#6b6b80;text-transform:uppercase;letter-spacing:.8px;margin-bottom:14px}
+
+/* METRICS */
+.metric-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(120px,1fr));gap:8px;margin-bottom:12px}
+.metric{background:#13131a;border:1px solid #23232e;border-radius:10px;padding:12px}
+.m-label{font-size:10px;color:#6b6b80;margin-bottom:4px;font-weight:600;text-transform:uppercase;letter-spacing:.4px}
+.m-value{font-size:18px;font-weight:600;line-height:1}
+.m-value.green{color:#4ade80}.m-value.amber{color:#f59e0b}.m-value.blue{color:#818cf8}.m-value.red{color:#f87171}
+
+/* FORMS */
+.form-group{margin-bottom:12px}
+.form-row{display:grid;gap:10px;margin-bottom:12px}
+.c2{grid-template-columns:1fr 1fr}
+.c3{grid-template-columns:1fr 1fr 1fr}
+.c4{grid-template-columns:1fr 1fr 1fr 1fr}
+.field{display:flex;flex-direction:column;gap:4px}
+.field label{font-size:10px;font-weight:600;color:#6b6b80;text-transform:uppercase;letter-spacing:.5px}
+input,select,textarea{background:#13131a;border:1px solid #2e2e38;border-radius:8px;padding:10px 12px;font-size:14px;color:#e8e8f0;font-family:inherit;outline:none;width:100%;transition:border-color .15s;-webkit-appearance:none}
+input:focus,select:focus,textarea:focus{border-color:#6c63ff;box-shadow:0 0 0 3px rgba(108,99,255,.12)}
+input[readonly]{color:#6b6b80}
+select option{background:#18181c}
+textarea{resize:vertical;min-height:56px}
+/* Bigger touch targets on mobile */
+@media(max-width:600px){
+  input,select{padding:12px 12px;font-size:16px} /* 16px prevents zoom on iOS */
+  textarea{font-size:16px}
+}
+
+/* BUTTONS */
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:10px 16px;border-radius:8px;font-size:13px;font-weight:500;cursor:pointer;border:1px solid #2e2e38;background:#13131a;color:#c8c8d8;transition:all .15s;font-family:inherit;-webkit-appearance:none}
+.btn:active{opacity:.8;transform:scale(.98)}
+.btn svg{width:14px;height:14px;flex-shrink:0}
+.btn-primary{background:#6c63ff;border-color:#6c63ff;color:#fff}
+.btn-success{background:#14291f;border-color:#1f4a2e;color:#4ade80}
+.btn-danger{background:#2a1c1c;border-color:#4a2a2a;color:#f87171}
+.btn-amber{background:#2a2010;border-color:#4a3a10;color:#f59e0b}
+.btn-sm{padding:6px 12px;font-size:12px}
+.btn-full{width:100%;padding:13px}
+.btn-row{display:flex;justify-content:flex-end;gap:8px;margin-top:14px}
+
+/* TIPO TABS (operaciones) */
+.tipo-tabs{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.tipo-tab{padding:7px 13px;border-radius:20px;font-size:12px;font-weight:500;cursor:pointer;border:1px solid #2e2e38;background:#13131a;color:#6b6b80;transition:all .15s;white-space:nowrap;-webkit-appearance:none}
+.tipo-tab.active{background:#221e42;border-color:#3a3560;color:#a89fff}
+
+/* MONEDAS GRID */
+.monedas-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.moneda-f{background:#13131a;border:1px solid #23232e;border-radius:10px;padding:10px 12px}
+.moneda-f .mon-lbl{font-size:10px;font-weight:600;color:#6b6b80;margin-bottom:5px;text-transform:uppercase;letter-spacing:.4px}
+.moneda-f input{padding:7px 9px;font-size:13px}
+
+/* TABLE */
+.table-wrap{overflow-x:auto;border-radius:10px;border:1px solid #23232e;-webkit-overflow-scrolling:touch}
+table{width:100%;border-collapse:collapse;font-size:12px}
+thead{background:#13131a}
+th{padding:9px 12px;text-align:left;font-size:10px;font-weight:600;color:#6b6b80;text-transform:uppercase;letter-spacing:.5px;border-bottom:1px solid #23232e;white-space:nowrap}
+td{padding:9px 12px;border-bottom:1px solid #1d1d24;color:#c8c8d8;vertical-align:middle}
+tr:last-child td{border-bottom:none}
+
+/* BADGES */
+.badge{display:inline-flex;align-items:center;padding:2px 8px;border-radius:20px;font-size:11px;font-weight:500;white-space:nowrap}
+.badge-purple{background:#221e42;color:#a89fff;border:1px solid #3a3560}
+.badge-green{background:#14291f;color:#4ade80;border:1px solid #1f4a2e}
+.badge-amber{background:#2a2010;color:#f59e0b;border:1px solid #4a3a10}
+.badge-blue{background:#1a1f3a;color:#818cf8;border:1px solid #2a3060}
+.badge-red{background:#2a1c1c;color:#f87171;border:1px solid #4a2a2a}
+.badge-orange{background:#2a1a0a;color:#fb923c;border:1px solid #4a2a10}
+
+/* ALERTS */
+.alert{padding:10px 13px;border-radius:8px;font-size:12px;margin-bottom:10px;display:flex;align-items:flex-start;gap:7px;line-height:1.4}
+.alert svg{width:15px;height:15px;flex-shrink:0;margin-top:1px}
+.alert-warning{background:#2a2010;color:#f59e0b;border:1px solid #4a3a10}
+.alert-danger{background:#2a1c1c;color:#f87171;border:1px solid #4a2a2a}
+.alert-info{background:#1a1f3a;color:#818cf8;border:1px solid #2a3060}
+
+/* MISC */
+hr{border:none;border-top:1px solid #23232e;margin:12px 0}
+.empty{text-align:center;padding:32px;color:#4a4a58;font-size:13px}
+.inv-card{background:#13131a;border:1px solid #23232e;border-radius:10px;padding:12px 14px;margin-bottom:8px;display:flex;align-items:center;gap:12px}
+.inv-avatar{width:34px;height:34px;border-radius:50%;background:#221e42;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:600;color:#a89fff;flex-shrink:0}
+.inv-info{flex:1;min-width:0}
+.inv-name{font-size:13px;font-weight:500}
+.inv-detail{font-size:11px;color:#6b6b80;margin-top:1px}
+.inv-bar{height:3px;background:#1e1e28;border-radius:2px;margin-top:5px;overflow:hidden}
+.inv-bar-fill{height:100%;border-radius:2px;background:#6c63ff}
+.pago-row{display:flex;gap:6px;margin-bottom:7px;align-items:center}
+.pago-row select{flex:1.3;font-size:13px;padding:8px 10px}
+.pago-row input{flex:1;font-size:13px;padding:8px 10px;width:auto}
+.pago-row .del-btn{background:#2a1c1c;border:1px solid #4a2a2a;border-radius:6px;color:#f87171;padding:8px 10px;cursor:pointer;font-size:12px;flex-shrink:0;font-family:inherit}
+.pendiente-card{background:#2a2010;border:1px solid #4a3a10;border-radius:10px;padding:13px 15px;margin-bottom:10px}
+.pendiente-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:5px}
+.pendiente-nombre{font-size:13px;font-weight:600;color:#f59e0b}
+.pendiente-detalle{font-size:12px;color:#c8c8d8;margin-bottom:10px;line-height:1.4}
+.status-row{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:8px;flex-wrap:wrap}
+.check-label{display:flex;align-items:center;gap:6px;font-size:12px;color:#9090a8;cursor:pointer}
+.check-label input[type=checkbox]{width:auto;padding:0;border:none;background:none;accent-color:#f59e0b;width:16px;height:16px}
+
+/* ── RESPONSIVE ── */
+@media (max-width: 767px) {
+  .sidebar{display:none}
+  .bottom-nav{display:block}
+  .content{padding:12px;padding-bottom:90px}
+  .c3{grid-template-columns:1fr 1fr}
+  .c4{grid-template-columns:1fr 1fr}
+  .monedas-grid{grid-template-columns:repeat(2,1fr)}
+  .page-title{font-size:16px}
+  .btn-row{flex-direction:column}
+  .btn-row .btn{width:100%;justify-content:center}
+  .tipo-tabs{gap:5px}
+  .tipo-tab{font-size:11px;padding:6px 10px}
+  /* Stack 3-col form rows on very small screens */
+  @media(max-width:380px){
+    .c3,.c4{grid-template-columns:1fr}
+  }
+}
+@media (min-width: 768px) {
+  .bottom-nav{display:none}
+}
+</style>
+</head>
+<body>
+<div class="app">
+
+  <!-- SIDEBAR (desktop) -->
+  <aside class="sidebar">
+    <div class="logo">
+      <div class="logo-title">💱 Financiera</div>
+      <div class="logo-sub">Sistema de gestión</div>
+    </div>
+    <nav class="sidebar-nav">
+      <button class="s-item active" onclick="switchTab('caja')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>Caja
+      </button>
+      <button class="s-item" onclick="switchTab('operaciones')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>Operaciones
+      </button>
+      <button class="s-item" onclick="switchTab('historial')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/><line x1="9" y1="12" x2="15" y2="12"/></svg>Historial
+      </button>
+      <button class="s-item" onclick="switchTab('pendientes')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>Pendientes
+      </button>
+      <button class="s-item" onclick="switchTab('inversores')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M17 21v-2a4 4 0 00-4-4H5a4 4 0 00-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M23 21v-2a4 4 0 00-3-3.87"/></svg>Inversores
+      </button>
+      <button class="s-item" onclick="switchTab('resumen')">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>Resumen
+      </button>
+    </nav>
+  </aside>
+
+  <!-- MAIN -->
+  <div class="main">
+    <div class="topbar">
+      <span class="topbar-title" id="topbar-title">Caja</span>
+      <div style="display:flex;align-items:center;gap:10px">
+        <span id="sync-status" style="font-size:11px;color:#4ade80"></span>
+        <button class="btn btn-sm" onclick="mostrarConfig()" title="Configurar Google Sheets" style="padding:5px 9px;font-size:12px">⚙️</button>
+        <span class="caja-pill closed" id="caja-badge-top">Caja cerrada</span>
+      </div>
+    </div>
+    <!-- CONFIG MODAL -->
+    <div id="config-modal" style="display:none;position:fixed;inset:0;background:rgba(0,0,0,.7);z-index:999;padding:20px;overflow-y:auto">
+      <div style="background:#18181c;border:1px solid #23232e;border-radius:14px;padding:24px;max-width:500px;margin:40px auto">
+        <div style="font-size:16px;font-weight:600;margin-bottom:6px">⚙️ Configurar Google Sheets</div>
+        <div style="font-size:12px;color:#6b6b80;margin-bottom:20px;line-height:1.6">
+          Seguí los pasos para conectar tu planilla:
+          <ol style="margin:10px 0 0 16px;display:flex;flex-direction:column;gap:6px">
+            <li>Abrí <a href="https://script.google.com" target="_blank" style="color:#a89fff">script.google.com</a> → Nuevo proyecto</li>
+            <li>Borrá el código existente y pegá el contenido del archivo <strong>FinancieraScript.gs</strong></li>
+            <li>Hacé clic en <strong>Implementar → Nueva implementación</strong></li>
+            <li>Tipo: <strong>Aplicación web</strong> · Ejecutar como: <strong>Yo</strong> · Acceso: <strong>Cualquier persona</strong></li>
+            <li>Copiá la URL que aparece y pegala acá abajo</li>
+          </ol>
+        </div>
+        <div class="field" style="margin-bottom:14px">
+          <label>URL del Apps Script</label>
+          <input id="config-url" type="url" placeholder="https://script.google.com/macros/s/..." style="font-size:13px">
+        </div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap">
+          <button class="btn btn-primary" onclick="guardarConfig()" style="flex:1">Guardar y sincronizar</button>
+          <button class="btn" onclick="document.getElementById('config-modal').style.display='none'" style="flex:1">Cancelar</button>
+        </div>
+        <div id="config-test-msg" style="margin-top:10px;font-size:12px"></div>
+      </div>
+    </div>
+    <div class="content">
+
+      <!-- CAJA -->
+      <div class="section active" id="sec-caja">
+        <div class="status-row">
+          <div class="page-header" style="margin:0">
+            <div class="page-title">Caja del día</div>
+            <div class="page-sub" id="caja-sub">Cargá los saldos para abrir</div>
+          </div>
+          <div style="display:flex;gap:8px">
+            <button class="btn btn-success" id="btn-abrir" onclick="mostrarApertura()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0v4"/></svg>Abrir
+            </button>
+            <button class="btn btn-danger" id="btn-cerrar" style="display:none" onclick="mostrarCierre()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0110 0"/></svg>Cerrar
+            </button>
+          </div>
+        </div>
+        <div id="apertura-panel" style="display:none">
+          <div class="card">
+            <div class="card-title">Saldos de apertura</div>
+            <div class="monedas-grid" id="apertura-monedas"></div>
+            <hr>
+            <div class="field"><label>Observaciones</label><textarea id="ap-obs" placeholder="Opcional..."></textarea></div>
+            <div class="btn-row">
+              <button class="btn" onclick="document.getElementById('apertura-panel').style.display='none'">Cancelar</button>
+              <button class="btn btn-primary" onclick="confirmarApertura()">Confirmar apertura</button>
+            </div>
+          </div>
+        </div>
+        <div id="cierre-panel" style="display:none">
+          <div class="card">
+            <div class="card-title">Saldos de cierre</div>
+            <div class="monedas-grid" id="cierre-monedas"></div>
+            <hr>
+            <div class="field"><label>Observaciones</label><textarea id="ci-obs" placeholder="Opcional..."></textarea></div>
+            <div class="btn-row">
+              <button class="btn" onclick="document.getElementById('cierre-panel').style.display='none'">Cancelar</button>
+              <button class="btn btn-danger" onclick="confirmarCierre()">Confirmar cierre</button>
+            </div>
+          </div>
+        </div>
+        <div id="caja-saldo-actual"></div>
+        <div id="cierres-hist"></div>
+      </div>
+
+      <!-- OPERACIONES -->
+      <div class="section" id="sec-operaciones">
+        <div class="page-header">
+          <div class="page-title">Nueva operación</div>
+          <div class="page-sub">Cambios, USDT, cables y más</div>
+        </div>
+        <div class="alert alert-warning" id="op-caja-alert" style="display:none">
+          <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>
+          Abrí la caja antes de cargar operaciones.
+        </div>
+        <div id="fondos-alert" style="display:none"></div>
+        <div class="card">
+          <div class="card-title">Tipo de operación</div>
+          <div class="tipo-tabs">
+            <button class="tipo-tab active" onclick="setTipo('cambio',this)">💱 Cambio</button>
+            <button class="tipo-tab" onclick="setTipo('usdt',this)">🪙 USDT</button>
+            <button class="tipo-tab" onclick="setTipo('cable',this)">🌐 Cable</button>
+            <button class="tipo-tab" onclick="setTipo('cuota',this)">📋 Cuota</button>
+            <button class="tipo-tab" onclick="setTipo('otro',this)">📝 Otro</button>
+          </div>
+
+          <div class="form-row c3">
+            <div class="field"><label>Cliente</label><input id="op-cliente" type="text" placeholder="Nombre"></div>
+            <div class="field"><label>Fecha</label><input id="op-fecha" type="date"></div>
+            <div class="field"><label>Inversor</label>
+              <select id="op-inversor-gen"><option value="">— Capital propio —</option></select>
+            </div>
+          </div>
+
+          <!-- CAMBIO -->
+          <div id="blk-cambio">
+            <hr>
+            <div class="form-row c2">
+              <div class="field"><label>Tipo</label>
+                <select id="op-cambio-dir" onchange="updateCambioLabel()">
+                  <option value="compra">🟢 Compra (me venden)</option>
+                  <option value="venta">🔴 Venta (me compran)</option>
+                </select>
+              </div>
+              <div class="field"><label>Divisa</label>
+                <select id="op-divisa" onchange="verificarFondos()">
+                  <option value="USD">USD</option><option value="EUR">EUR</option><option value="BRL">BRL</option><option value="USDT">USDT</option>
+                </select>
+              </div>
+            </div>
+            <div class="form-row c2">
+              <div class="field"><label>Cantidad</label>
+                <input id="op-cantidad" type="number" inputmode="decimal" placeholder="ej: 1000" oninput="calcTotalCambio()">
+              </div>
+              <div class="field">
+                <label id="op-precio-label">Precio compra (ARS)</label>
+                <input id="op-precio" type="number" inputmode="decimal" placeholder="ej: 1380" oninput="calcTotalCambio()">
+              </div>
+            </div>
+            <div class="field" style="margin-bottom:12px">
+              <label id="op-total-label">Total ARS</label>
+              <input id="op-total-ars" type="number" readonly style="font-size:16px;font-weight:600;color:#a89fff">
+            </div>
+            <hr>
+            <div class="card-title" id="pagos-titulo">Desglose del pago al cliente</div>
+            <div id="pagos-container"></div>
+            <div style="display:flex;align-items:center;gap:10px;margin-top:8px;flex-wrap:wrap">
+              <button class="btn btn-sm" onclick="agregarPago()">+ Agregar forma de pago</button>
+              <label class="check-label">
+                <input type="checkbox" id="op-pendiente" onchange="togglePendiente()">
+                <span>⏳ Pago pendiente</span>
+              </label>
+            </div>
+            <div id="pendiente-info" style="display:none;margin-top:10px">
+              <div class="alert alert-info">
+                <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div>La divisa entra a caja ahora. El pago ARS queda pendiente.
+                  <div class="field" style="margin-top:8px"><label>Nota del acuerdo</label><input id="op-pendiente-nota" type="text" placeholder="ej: Juan pasa más tarde"></div>
+                </div>
+              </div>
+            </div>
+            <div id="total-check-msg" style="margin-top:8px;font-size:12px"></div>
+            <div class="field" style="margin-top:12px"><label>Notas</label><input id="op-notas-cambio" type="text" placeholder="Opcional..."></div>
+          </div>
+
+          <!-- USDT -->
+          <div id="blk-usdt" style="display:none">
+            <hr>
+            <div class="form-row c2">
+              <div class="field"><label>Operación</label>
+                <select id="op-usdt-tipo"><option value="compra">Compra USDT</option><option value="venta">Venta USDT</option></select>
+              </div>
+              <div class="field"><label>Cantidad USDT</label><input id="op-usdt-qty" type="number" inputmode="decimal" placeholder="0" oninput="calcUsdt()"></div>
+            </div>
+            <div class="form-row c2">
+              <div class="field"><label>Precio unitario (ARS)</label><input id="op-usdt-precio" type="number" inputmode="decimal" placeholder="0" oninput="calcUsdt()"></div>
+              <div class="field"><label>Total ARS</label><input id="op-usdt-total" type="number" readonly></div>
+            </div>
+            <div class="form-row c2">
+              <div class="field"><label>Ganancia ARS</label><input id="op-usdt-gan" type="number" inputmode="decimal" placeholder="0"></div>
+              <div class="field"><label>Notas</label><input id="op-usdt-notas" type="text" placeholder="Opcional..."></div>
+            </div>
+          </div>
+
+          <!-- CABLE -->
+          <div id="blk-cable" style="display:none">
+            <hr>
+            <div class="form-row c2">
+              <div class="field"><label>Moneda</label>
+                <select id="op-cable-mon"><option value="USD">USD</option><option value="EUR">EUR</option><option value="USDT">USDT</option></select>
+              </div>
+              <div class="field"><label>Monto enviado</label><input id="op-cable-amt" type="number" inputmode="decimal" placeholder="0"></div>
+            </div>
+            <div class="form-row c2">
+              <div class="field"><label>Comisión (ARS)</label><input id="op-cable-com" type="number" inputmode="decimal" placeholder="0"></div>
+              <div class="field"><label>Destino</label><input id="op-cable-dest" type="text" placeholder="País / banco"></div>
+            </div>
+          </div>
+
+          <!-- CUOTA -->
+          <div id="blk-cuota" style="display:none">
+            <hr>
+            <div class="form-row c2">
+              <div class="field"><label>Deudor</label><input id="op-cuota-deudor" type="text" placeholder="Nombre"></div>
+              <div class="field"><label>N° cuota</label><input id="op-cuota-num" type="text" placeholder="ej: 3/12"></div>
+            </div>
+            <div class="field"><label>Monto cobrado (ARS)</label><input id="op-cuota-amt" type="number" inputmode="decimal" placeholder="0"></div>
+          </div>
+
+          <!-- OTRO -->
+          <div id="blk-otro" style="display:none">
+            <hr>
+            <div class="form-row c2">
+              <div class="field"><label>Descripción</label><input id="op-otro-desc" type="text" placeholder="Detalle"></div>
+              <div class="field"><label>Monto (ARS)</label><input id="op-otro-amt" type="number" inputmode="decimal" placeholder="0"></div>
+            </div>
+          </div>
+
+          <div style="margin-top:14px">
+            <button class="btn btn-primary btn-full" onclick="guardarOperacion()">
+              <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M19 21H5a2 2 0 01-2-2V5a2 2 0 012-2h11l5 5v11a2 2 0 01-2 2z"/><polyline points="17 21 17 13 7 13 7 21"/></svg>
+              Guardar operación
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <!-- HISTORIAL -->
+      <div class="section" id="sec-historial">
+        <div class="status-row">
+          <div class="page-header" style="margin:0"><div class="page-title">Historial</div></div>
+          <div style="display:flex;gap:6px">
+            <select id="hist-filter" onchange="renderHistorial()" style="padding:7px 10px;font-size:12px;width:auto">
+              <option value="">Todos</option>
+              <option value="cambio">Cambio</option><option value="usdt">USDT</option>
+              <option value="cable">Cable</option><option value="cuota">Cuota</option><option value="otro">Otro</option>
+            </select>
+            <button class="btn btn-danger btn-sm" onclick="if(confirm('Borrar todo?')){state.operaciones=[];save();renderHistorial();renderCaja()}">Limpiar</button>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Fecha</th><th>Tipo</th><th>Cliente</th><th>Detalle</th><th>Estado</th><th></th></tr></thead>
+            <tbody id="hist-tbody"></tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- PENDIENTES -->
+      <div class="section" id="sec-pendientes">
+        <div class="page-header"><div class="page-title">Pendientes</div><div class="page-sub">Pagos diferidos</div></div>
+        <div id="pendientes-content"></div>
+      </div>
+
+      <!-- INVERSORES -->
+      <div class="section" id="sec-inversores">
+        <div class="page-header"><div class="page-title">Inversores</div></div>
+        <div class="card">
+          <div class="card-title">Registrar / actualizar</div>
+          <div class="form-row c2">
+            <div class="field"><label>Nombre</label><input id="inv-nombre" type="text" placeholder="Nombre"></div>
+            <div class="field"><label>Capital (ARS)</label><input id="inv-capital" type="number" inputmode="decimal" placeholder="0"></div>
+          </div>
+          <div class="field" style="margin-bottom:12px"><label>% participación</label><input id="inv-pct" type="number" placeholder="0" min="0" max="100"></div>
+          <button class="btn btn-primary btn-full" onclick="guardarInversor()">Guardar inversor</button>
+        </div>
+        <div id="inv-lista"></div>
+      </div>
+
+      <!-- RESUMEN -->
+      <div class="section" id="sec-resumen">
+        <div class="status-row">
+          <div class="page-header" style="margin:0"><div class="page-title">Resumen</div><div class="page-sub">Ganancia por período</div></div>
+          <div style="display:flex;gap:6px">
+            <select id="res-mes" onchange="renderResumen()" style="padding:7px 10px;font-size:12px;width:auto">
+              <option value="">Todos los meses</option>
+              <option value="01">Enero</option><option value="02">Febrero</option><option value="03">Marzo</option>
+              <option value="04">Abril</option><option value="05">Mayo</option><option value="06">Junio</option>
+              <option value="07">Julio</option><option value="08">Agosto</option><option value="09">Septiembre</option>
+              <option value="10">Octubre</option><option value="11">Noviembre</option><option value="12">Diciembre</option>
+            </select>
+            <select id="res-anio" onchange="renderResumen()" style="padding:7px 10px;font-size:12px;width:auto"></select>
+          </div>
+        </div>
+        <div id="resumen-content"></div>
+      </div>
+
+    </div><!-- /content -->
+  </div><!-- /main -->
+</div><!-- /app -->
+
+<!-- BOTTOM NAV (mobile) -->
+<nav class="bottom-nav">
+  <div class="bnav-inner">
+    <button class="b-item active" onclick="switchTab('caja')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><rect x="2" y="7" width="20" height="14" rx="2"/><path d="M16 7V5a2 2 0 00-2-2h-4a2 2 0 00-2 2v2"/></svg>
+      <span>Caja</span>
+    </button>
+    <button class="b-item" onclick="switchTab('operaciones')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M7 16V4m0 0L3 8m4-4l4 4"/><path d="M17 8v12m0 0l4-4m-4 4l-4-4"/></svg>
+      <span>Operac.</span>
+    </button>
+    <button class="b-item" onclick="switchTab('historial')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2"/><rect x="9" y="3" width="6" height="4" rx="1"/></svg>
+      <span>Historial</span>
+    </button>
+    <button class="b-item" onclick="switchTab('pendientes')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+      <span>Pendient.</span>
+    </button>
+    <button class="b-item" onclick="switchTab('resumen')">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><line x1="18" y1="20" x2="18" y2="10"/><line x1="12" y1="20" x2="12" y2="4"/><line x1="6" y1="20" x2="6" y2="14"/></svg>
+      <span>Resumen</span>
+    </button>
+  </div>
+</nav>
+
+<script>
+
+// ── CONFIGURACIÓN ── Pegá tu URL de Apps Script acá abajo
+const SCRIPT_URL = localStorage.getItem('fin_script_url') || '';
+
+// ── API LAYER ──────────────────────────────────────────────
+async function api(action, data={}) {
+  if(!SCRIPT_URL) return null;
+  try {
+    const res = await fetch(SCRIPT_URL + '?action=' + action, {
+      method: 'POST',
+      body: JSON.stringify({action, ...data}),
+    });
+    const json = await res.json();
+    return json.ok ? json.result : null;
+  } catch(e) {
+    console.warn('API error:', e);
+    return null;
+  }
+}
+
+async function syncLoad() {
+  if(!SCRIPT_URL) return;
+  showSyncStatus('Cargando datos...');
+  const data = await api('loadAll');
+  if(!data) { showSyncStatus('Sin conexión — modo local', true); return; }
+  state.operaciones = (data.operaciones||[]).map(fixTypes);
+  state.caja        = data.caja ? fixTypes(data.caja) : null;
+  state.cierres     = (data.cierres||[]).map(fixTypes);
+  state.pendientes  = (data.pendientes||[]).map(fixTypes);
+  state.inversores  = data.inversores||[];
+  save(); // mirror to localStorage
+  renderCaja();
+  showSyncStatus('✅ Sincronizado con Google Sheets');
+  setTimeout(()=>{ const el=document.getElementById('sync-status'); if(el) el.textContent=''; }, 3000);
+}
+
+function fixTypes(obj) {
+  // Convert string booleans and numbers back from Sheets
+  if(!obj) return obj;
+  const out = {...obj};
+  ['cantidad','precio','totalArs','qty','total','ganancia','cableAmt','comision','monto',
+   'capital','pct','totalOriginal','pagadoParcial','montoPagado'].forEach(k => {
+    if(out[k]!==undefined && out[k]!==null && out[k]!=='') out[k]=parseFloat(out[k])||0;
+  });
+  if(out.pagado==='TRUE'||out.pagado===true) out.pagado=true;
+  else if(out.pagado==='FALSE'||out.pagado===false) out.pagado=false;
+  if(out.pendiente==='TRUE'||out.pendiente===true) out.pendiente=true;
+  else if(out.pendiente==='FALSE'||out.pendiente===false) out.pendiente=false;
+  return out;
+}
+
+function showSyncStatus(msg, warn=false) {
+  const el = document.getElementById('sync-status');
+  if(el){ el.textContent=msg; el.style.color=warn?'#f59e0b':'#4ade80'; }
+}
+
+// ── WRAPPED SAVE FUNCTIONS ─────────────────────────────────
+async function saveOpRemote(op)    { await api('saveOp',    {data:op}); }
+async function deleteOpRemote(id)  { await api('deleteOp',  {id}); }
+async function saveCajaRemote(c)   { await api('saveCaja',  {data:c}); }
+async function clearCajaRemote()   { await api('clearCaja', {}); }
+async function saveCierreRemote(c) { await api('saveCierre',{data:c}); }
+async function savePendRemote(p)   { await api('savePendiente',   {data:p}); }
+async function updatePendRemote(p) { await api('updatePendiente', {data:p}); }
+async function deletePendRemote(id){ await api('deletePendiente', {id}); }
+async function saveInvRemote(inv)  { await api('saveInversor',  {data:inv}); }
+async function deleteInvRemote(n)  { await api('deleteInversor', {nombre:n}); }
+
+const MONEDAS = ['ARS','USD','EUR','BRL','USDT','Transfer'];
+const TIPOS   = {cambio:'Cambio',usdt:'USDT',cable:'Cable',cuota:'Cuota',otro:'Otro'};
+const BADGE   = {cambio:'badge-purple',usdt:'badge-amber',cable:'badge-green',cuota:'badge-red',otro:'badge-blue'};
+const MESES   = ['','Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+let state = {caja:null, operaciones:[], inversores:[], cierres:[], pendientes:[]};
+let currentTipo = 'cambio';
+let pagoIdx = 0;
+
+function load(){ try{ const s=localStorage.getItem('fin4_state'); if(s) state=JSON.parse(s); if(!state.pendientes) state.pendientes=[]; }catch(e){} }
+function save(){ try{ localStorage.setItem('fin4_state', JSON.stringify(state)); }catch(e){} }
+
+/* ─── CAJA: SALDO DINÁMICO ─── */
+// Calcula el saldo actual de caja partiendo del saldo de apertura + todas las operaciones del día
+function calcSaldoActual() {
+  if(!state.caja) return {};
+  const saldo = {};
+  MONEDAS.forEach(m => { saldo[m] = state.caja.saldos[m] || 0; });
+
+  // Aplicar todas las operaciones guardadas (no pendientes de pago)
+  (state.operaciones || []).forEach(op => {
+    if(op.tipo === 'cambio' && !op.pendiente) {
+      if(op.dir === 'compra') {
+        // Compré divisa: entra divisa, salen ARS (según pagos realizados)
+        saldo[op.divisa] = (saldo[op.divisa]||0) + op.cantidad;
+        if(op.pagos && op.pagos.length) {
+          op.pagos.forEach(p => {
+            const mon = p.forma === 'Transferencia' ? 'Transfer' :
+                        p.forma === 'ARS efectivo'  ? 'ARS' :
+                        p.forma === 'USD efectivo'  ? 'USD' :
+                        p.forma === 'EUR efectivo'  ? 'EUR' : p.forma;
+            saldo[mon] = (saldo[mon]||0) - p.monto;
+          });
+        } else {
+          saldo['ARS'] = (saldo['ARS']||0) - op.totalArs;
+        }
+      } else {
+        // Vendí divisa: sale divisa, entran ARS
+        saldo[op.divisa] = (saldo[op.divisa]||0) - op.cantidad;
+        if(op.pagos && op.pagos.length) {
+          op.pagos.forEach(p => {
+            const mon = p.forma === 'Transferencia' ? 'Transfer' :
+                        p.forma === 'ARS efectivo'  ? 'ARS' :
+                        p.forma === 'USD efectivo'  ? 'USD' :
+                        p.forma === 'EUR efectivo'  ? 'EUR' : p.forma;
+            saldo[mon] = (saldo[mon]||0) + p.monto;
+          });
+        } else {
+          saldo['ARS'] = (saldo['ARS']||0) + op.totalArs;
+        }
+      }
+    } else if(op.tipo === 'cambio' && op.pendiente) {
+      // Pendiente: solo entra la divisa, el pago ARS está diferido
+      if(op.dir === 'compra') {
+        saldo[op.divisa] = (saldo[op.divisa]||0) + op.cantidad;
+      } else {
+        saldo[op.divisa] = (saldo[op.divisa]||0) - op.cantidad;
+      }
+    } else if(op.tipo === 'cable') {
+      saldo[op.cableMon] = (saldo[op.cableMon]||0) - op.cableAmt;
+      saldo['ARS'] = (saldo['ARS']||0) + (op.comision||0);
+    } else if(op.tipo === 'cuota') {
+      saldo['ARS'] = (saldo['ARS']||0) + (op.monto||0);
+    } else if(op.tipo === 'otro') {
+      saldo['ARS'] = (saldo['ARS']||0) + (op.monto||0);
+    } else if(op.tipo === 'usdt') {
+      if(op.usdtTipo === 'compra') {
+        saldo['USDT'] = (saldo['USDT']||0) + op.qty;
+        saldo['ARS']  = (saldo['ARS']||0)  - op.total;
+      } else {
+        saldo['USDT'] = (saldo['USDT']||0) - op.qty;
+        saldo['ARS']  = (saldo['ARS']||0)  + op.total;
+      }
+    }
+  });
+
+  // Aplicar pagos de pendientes que se hayan completado
+  (state.pendientes || []).forEach(p => {
+    if(p.pagado) {
+      const mon = p.monedaPago === 'Transferencia' ? 'Transfer' :
+                  p.monedaPago === 'ARS efectivo'  ? 'ARS' : p.monedaPago || 'ARS';
+      saldo[mon] = (saldo[mon]||0) - p.monto;
+    }
+  });
+
+  return saldo;
+}
+
+/* ─── VERIFICAR FONDOS ─── */
+function verificarFondos() {
+  const alertEl = document.getElementById('fondos-alert');
+  if(!state.caja) { alertEl.style.display='none'; return; }
+
+  const dir      = document.getElementById('op-cambio-dir')?.value;
+  const divisa   = document.getElementById('op-divisa')?.value;
+  const cantidad = parseFloat(document.getElementById('op-cantidad')?.value)||0;
+  const totalArs = parseFloat(document.getElementById('op-total-ars')?.value)||0;
+  const pendiente = document.getElementById('op-pendiente')?.checked;
+
+  if(!cantidad) { alertEl.style.display='none'; return; }
+
+  const saldo = calcSaldoActual();
+  const msgs = [];
+
+  if(dir === 'compra' && !pendiente) {
+    // Necesito ARS/Transfer para pagar al cliente
+    const arsDisp = (saldo['ARS']||0) + (saldo['Transfer']||0);
+    if(totalArs > 0 && arsDisp < totalArs) {
+      const falta = totalArs - arsDisp;
+      msgs.push(`⚠ Fondos insuficientes: necesitás $${totalArs.toLocaleString('es-AR',{maximumFractionDigits:0})} ARS pero tenés $${arsDisp.toLocaleString('es-AR',{maximumFractionDigits:0})}. Faltan $${falta.toLocaleString('es-AR',{maximumFractionDigits:0})}. Podés marcar como pago pendiente.`);
+    }
+  } else if(dir === 'venta') {
+    // Necesito la divisa para entregar
+    const divisaDisp = saldo[divisa]||0;
+    if(cantidad > divisaDisp) {
+      const falta = cantidad - divisaDisp;
+      msgs.push(`⚠ Fondos insuficientes: necesitás ${cantidad.toLocaleString('es-AR')} ${divisa} pero tenés ${divisaDisp.toLocaleString('es-AR')}. Faltan ${falta.toLocaleString('es-AR')} ${divisa}.`);
+    }
+  }
+
+  if(msgs.length) {
+    alertEl.innerHTML = msgs.map(m => `<div class="alert alert-warning"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M10.29 3.86L1.82 18a2 2 0 001.71 3h16.94a2 2 0 001.71-3L13.71 3.86a2 2 0 00-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/></svg>${m}</div>`).join('');
+    alertEl.style.display='block';
+  } else {
+    alertEl.style.display='none';
+  }
+}
+
+/* ─── NAVEGACIÓN ─── */
+function switchTab(t) {
+  document.querySelectorAll('.nav-item').forEach((el,i) => {
+    el.classList.toggle('active', ['caja','operaciones','historial','pendientes','inversores','resumen'][i]===t);
+  });
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.getElementById('sec-'+t).classList.add('active');
+  document.getElementById('topbar-title').textContent = {caja:'Caja',operaciones:'Operaciones',historial:'Historial',pendientes:'Pendientes',inversores:'Inversores',resumen:'Resumen'}[t];
+  if(t==='historial')   renderHistorial();
+  if(t==='inversores')  renderInversores();
+  if(t==='resumen')     renderResumen();
+  if(t==='caja')        renderCaja();
+  if(t==='operaciones') renderOpForm();
+  if(t==='pendientes')  renderPendientes();
+}
+
+/* ─── CAJA ─── */
+function updateCajaBadge() {
+  const b = document.getElementById('caja-badge-top');
+  if(state.caja){ b.className='caja-badge abierta'; b.textContent='Caja abierta'; }
+  else           { b.className='caja-badge cerrada'; b.textContent='Caja cerrada'; }
+}
+
+function renderCaja() {
+  updateCajaBadge();
+  const btnA=document.getElementById('btn-abrir'), btnC=document.getElementById('btn-cerrar');
+  const saldoDiv=document.getElementById('caja-saldo-actual'), histDiv=document.getElementById('cierres-hist');
+
+  if(state.caja) {
+    btnA.style.display='none'; btnC.style.display='';
+    document.getElementById('caja-sub').textContent = 'Abierta desde '+state.caja.hora+' — '+state.caja.fecha;
+    const saldo = calcSaldoActual();
+    let h = '<div class="card"><div class="card-title">Saldo actual de caja</div><div class="metric-grid">';
+    MONEDAS.forEach(m => {
+      const v = saldo[m]||0;
+      const cls = v < 0 ? 'red' : v > 0 ? '' : 'saldo-neutral';
+      h += `<div class="metric"><div class="metric-label">${m}</div><div class="metric-value ${cls}">${v.toLocaleString('es-AR',{minimumFractionDigits:2,maximumFractionDigits:2})}</div></div>`;
+    });
+    h += '</div>';
+    // Pendientes de cobro
+    const pends = (state.pendientes||[]).filter(p=>!p.pagado);
+    if(pends.length) {
+      h += `<div style="font-size:12px;color:#f59e0b;margin-top:4px">⏳ ${pends.length} pago${pends.length>1?'s':''} pendiente${pends.length>1?'s':''} por cobrar/pagar</div>`;
+    }
+    h += '</div>';
+    saldoDiv.innerHTML = h;
+  } else {
+    btnA.style.display=''; btnC.style.display='none';
+    document.getElementById('caja-sub').textContent = 'Cargá los saldos para abrir la caja del día';
+    saldoDiv.innerHTML = '';
+  }
+
+  if(state.cierres && state.cierres.length) {
+    let h='<div class="card"><div class="card-title">Últimos cierres</div><div class="table-wrap"><table><thead><tr><th>Fecha</th><th>Apertura</th><th>Cierre</th><th>Obs.</th></tr></thead><tbody>';
+    state.cierres.slice(-5).reverse().forEach(c => { h+=`<tr><td>${c.fecha}</td><td>${c.horaAp}</td><td>${c.horaCi}</td><td>${c.obs||'—'}</td></tr>`; });
+    h+='</tbody></table></div></div>';
+    histDiv.innerHTML = h;
+  } else histDiv.innerHTML = '';
+}
+
+function buildMonedaInputs(cid, pfx) {
+  document.getElementById(cid).innerHTML = MONEDAS.map(m =>
+    `<div class="moneda-field"><div class="mon-label">${m}</div><input type="number" id="${pfx}-${m}" placeholder="0" step="0.01"></div>`
+  ).join('');
+}
+
+function mostrarApertura(){ buildMonedaInputs('apertura-monedas','ap'); document.getElementById('ap-obs').value=''; document.getElementById('apertura-panel').style.display='block'; document.getElementById('cierre-panel').style.display='none'; }
+function mostrarCierre()  { buildMonedaInputs('cierre-monedas','ci');   document.getElementById('ci-obs').value='';   document.getElementById('cierre-panel').style.display='block'; document.getElementById('apertura-panel').style.display='none'; }
+
+function confirmarApertura() {
+  const saldos={};
+  MONEDAS.forEach(m => { saldos[m]=parseFloat(document.getElementById('ap-'+m)?.value)||0; });
+  const now=new Date();
+  state.caja={fecha:now.toLocaleDateString('es-AR'), hora:now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}), saldos, obs:document.getElementById('ap-obs').value};
+  save();
+  saveCajaRemote(state.caja);
+  document.getElementById('apertura-panel').style.display='none'; renderCaja();
+}
+
+function confirmarCierre() {
+  const sc={};
+  MONEDAS.forEach(m => { sc[m]=parseFloat(document.getElementById('ci-'+m)?.value)||0; });
+  const now=new Date();
+  if(!state.cierres) state.cierres=[];
+  const cierre={fecha:state.caja.fecha, horaAp:state.caja.hora, horaCi:now.toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}), saldosAp:state.caja.saldos, saldosCi:sc, obs:document.getElementById('ci-obs').value};
+  state.cierres.push(cierre);
+  state.caja=null; save();
+  saveCierreRemote(cierre);
+  clearCajaRemote();
+  document.getElementById('cierre-panel').style.display='none'; renderCaja();
+}
+
+/* ─── OPERACIONES ─── */
+function renderOpForm() {
+  document.getElementById('op-caja-alert').style.display = state.caja ? 'none' : 'flex';
+  document.getElementById('op-fecha').value = new Date().toISOString().split('T')[0];
+  updateInvSelects();
+}
+
+function updateInvSelects() {
+  const opts = '<option value="">— Capital propio —</option>' + (state.inversores||[]).map(i=>`<option value="${i.nombre}">${i.nombre}</option>`).join('');
+  document.getElementById('op-inversor-gen').innerHTML = opts;
+}
+
+function setTipo(t, el) {
+  currentTipo = t;
+  document.querySelectorAll('.tipo-tab').forEach(b => b.classList.remove('active'));
+  el.classList.add('active');
+  ['cambio','usdt','cable','cuota','otro'].forEach(k => {
+    document.getElementById('blk-'+k).style.display = k===t ? 'block' : 'none';
+  });
+  document.getElementById('fondos-alert').style.display='none';
+}
+
+function calcTotalCambio() {
+  const qty    = parseFloat(document.getElementById('op-cantidad').value)||0;
+  const precio = parseFloat(document.getElementById('op-precio').value)||0;
+  document.getElementById('op-total-ars').value = (qty>0&&precio>0) ? (qty*precio).toFixed(0) : '';
+  actualizarCheckPagos();
+  verificarFondos();
+}
+
+function updateCambioLabel() {
+  const dir = document.getElementById('op-cambio-dir').value;
+  document.getElementById('op-precio-label').textContent = dir==='compra' ? 'Precio de compra (ARS por unidad)' : 'Precio de venta (ARS por unidad)';
+  document.getElementById('op-total-label').textContent  = dir==='compra' ? 'Total ARS a pagar al cliente'       : 'Total ARS a cobrar al cliente';
+  document.getElementById('pagos-titulo').textContent    = dir==='compra' ? 'Desglose del pago al cliente'        : 'Desglose del cobro al cliente';
+  verificarFondos();
+}
+
+function togglePendiente() {
+  const checked = document.getElementById('op-pendiente').checked;
+  document.getElementById('pendiente-info').style.display = checked ? 'block' : 'none';
+  document.getElementById('pagos-container').style.opacity = checked ? '0.4' : '1';
+  document.getElementById('total-check-msg').textContent = '';
+  verificarFondos();
+}
+
+/* ─── PAGOS MULTI-MONEDA ─── */
+function agregarPago() {
+  const id = 'pr'+pagoIdx++;
+  const div = document.createElement('div');
+  div.id=id; div.className='pago-row';
+  div.innerHTML =
+    `<select style="flex:1.2;padding:7px 10px;font-size:12px;background:#13131a;border:1px solid #2e2e38;border-radius:8px;color:#e8e8f0">
+      <option value="Transferencia">Transferencia</option>
+      <option value="ARS efectivo">ARS efectivo</option>
+      <option value="USD efectivo">USD efectivo</option>
+      <option value="EUR efectivo">EUR efectivo</option>
+      <option value="USDT">USDT</option>
+    </select>
+    <input type="number" placeholder="Monto" style="flex:1;padding:7px 10px;font-size:12px;background:#13131a;border:1px solid #2e2e38;border-radius:8px;color:#e8e8f0;width:auto" oninput="actualizarCheckPagos()">
+    <button class="del-btn" onclick="document.getElementById('${id}').remove();actualizarCheckPagos()">✕</button>`;
+  document.getElementById('pagos-container').appendChild(div);
+}
+
+function actualizarCheckPagos() {
+  const inputs = document.getElementById('pagos-container').querySelectorAll('input[type=number]');
+  let sum=0; inputs.forEach(i => { sum+=parseFloat(i.value)||0; });
+  const total = parseFloat(document.getElementById('op-total-ars').value)||0;
+  const msg = document.getElementById('total-check-msg');
+  if(!total&&!sum){msg.textContent='';return;}
+  const dif=total-sum;
+  if(dif===0) msg.innerHTML=`<span style="color:#4ade80">✅ Pagos coinciden: $${sum.toLocaleString('es-AR',{maximumFractionDigits:0})}</span>`;
+  else if(dif>0) msg.innerHTML=`<span style="color:#f59e0b">⚠ Faltan $${dif.toLocaleString('es-AR',{maximumFractionDigits:0})} para completar el total</span>`;
+  else msg.innerHTML=`<span style="color:#f87171">⚠ Los pagos exceden el total por $${Math.abs(dif).toLocaleString('es-AR',{maximumFractionDigits:0})}</span>`;
+}
+
+function leerPagos() {
+  const rows=document.getElementById('pagos-container').children;
+  const pagos=[];
+  for(const row of rows){
+    const sel=row.querySelector('select'), inp=row.querySelector('input');
+    if(sel&&inp&&(parseFloat(inp.value)||0)>0) pagos.push({forma:sel.value, monto:parseFloat(inp.value)||0});
+  }
+  return pagos;
+}
+
+function limpiarPagos(){
+  document.getElementById('pagos-container').innerHTML='';
+  document.getElementById('total-check-msg').textContent='';
+  document.getElementById('op-pendiente').checked=false;
+  document.getElementById('pendiente-info').style.display='none';
+  document.getElementById('pagos-container').style.opacity='1';
+  pagoIdx=0; agregarPago();
+}
+
+function calcUsdt() {
+  const q=parseFloat(document.getElementById('op-usdt-qty').value)||0;
+  const p=parseFloat(document.getElementById('op-usdt-precio').value)||0;
+  document.getElementById('op-usdt-total').value=(q*p).toFixed(0);
+}
+
+/* ─── GUARDAR OPERACIÓN ─── */
+function guardarOperacion() {
+  const tipo=currentTipo, fecha=document.getElementById('op-fecha').value;
+  const cliente=document.getElementById('op-cliente').value;
+  const inversor=document.getElementById('op-inversor-gen').value;
+  let op={id:Date.now(), tipo, fecha, cliente, inversor, ganancia:0};
+
+  if(tipo==='cambio') {
+    const pendienteManual = document.getElementById('op-pendiente').checked;
+    op.dir      = document.getElementById('op-cambio-dir').value;
+    op.divisa   = document.getElementById('op-divisa').value;
+    op.cantidad = parseFloat(document.getElementById('op-cantidad').value)||0;
+    op.precio   = parseFloat(document.getElementById('op-precio').value)||0;
+    op.totalArs = op.cantidad * op.precio;
+    op.pagos    = leerPagos();
+    op.notas    = document.getElementById('op-notas-cambio').value;
+
+    // Calcular cuánto se pagó efectivamente
+    const totalPagado = op.pagos.reduce((a,p)=>a+p.monto, 0);
+    const diferencia  = op.totalArs - totalPagado; // positivo = falta pagar
+
+    // Hay deuda pendiente si: checkbox manual OR pagos < total
+    const hayDeuda = pendienteManual || diferencia > 0.5;
+    op.pendiente = hayDeuda;
+
+    if(hayDeuda) {
+      const notaManual = document.getElementById('op-pendiente-nota').value;
+      const montoPendiente = pendienteManual ? op.totalArs : diferencia;
+      const notaAuto = diferencia > 0.5 && !pendienteManual
+        ? `Pago parcial: se pagaron $${totalPagado.toLocaleString('es-AR',{maximumFractionDigits:0})} de $${op.totalArs.toLocaleString('es-AR',{maximumFractionDigits:0})}. Resta $${diferencia.toLocaleString('es-AR',{maximumFractionDigits:0})}.`
+        : notaManual;
+
+      if(!state.pendientes) state.pendientes=[];
+      const pendObj = {
+        id: op.id,
+        opId: op.id,
+        cliente,
+        divisa: op.divisa,
+        cantidad: op.cantidad,
+        precio: op.precio,
+        totalArs: montoPendiente,
+        dir: op.dir,
+        fecha,
+        nota: notaAuto || notaManual,
+        pagado: false,
+        monedaPago: 'ARS efectivo',
+        monto: montoPendiente,
+        totalOriginal: op.totalArs,
+        pagadoParcial: totalPagado
+      };
+      state.pendientes.push(pendObj);
+      op._pendienteObj = pendObj;
+    }
+
+    document.getElementById('op-cantidad').value='';
+    document.getElementById('op-precio').value='';
+    document.getElementById('op-total-ars').value='';
+    document.getElementById('op-notas-cambio').value='';
+    limpiarPagos();
+  } else if(tipo==='usdt') {
+    op.usdtTipo=document.getElementById('op-usdt-tipo').value;
+    op.qty=parseFloat(document.getElementById('op-usdt-qty').value)||0;
+    op.precio=parseFloat(document.getElementById('op-usdt-precio').value)||0;
+    op.total=op.qty*op.precio;
+    op.ganancia=parseFloat(document.getElementById('op-usdt-gan').value)||0;
+  } else if(tipo==='cable') {
+    op.cableMon=document.getElementById('op-cable-mon').value;
+    op.cableAmt=parseFloat(document.getElementById('op-cable-amt').value)||0;
+    op.comision=parseFloat(document.getElementById('op-cable-com').value)||0;
+    op.destino=document.getElementById('op-cable-dest').value;
+    op.ganancia=op.comision;
+  } else if(tipo==='cuota') {
+    op.deudor=document.getElementById('op-cuota-deudor').value;
+    op.numCuota=document.getElementById('op-cuota-num').value;
+    op.monto=parseFloat(document.getElementById('op-cuota-amt').value)||0;
+    op.ganancia=op.monto;
+  } else {
+    op.desc=document.getElementById('op-otro-desc').value;
+    op.monto=parseFloat(document.getElementById('op-otro-amt').value)||0;
+    op.ganancia=op.monto;
+  }
+
+  state.operaciones.push(op);
+  save();
+  saveOpRemote(op);
+  if(op.pendiente && op._pendienteObj) {
+    savePendRemote(op._pendienteObj);
+    delete op._pendienteObj;
+  }
+  document.getElementById('op-cliente').value='';
+  document.getElementById('fondos-alert').style.display='none';
+  if(document.getElementById('sec-caja').classList.contains('active')) renderCaja();
+  alert('Operación guardada.');
+}
+
+/* ─── HISTORIAL ─── */
+function renderHistorial() {
+  const filtro=document.getElementById('hist-filter').value;
+  const ops=(state.operaciones||[]).filter(o=>!filtro||o.tipo===filtro).slice().reverse();
+  const tb=document.getElementById('hist-tbody');
+  if(!ops.length){tb.innerHTML='<tr><td colspan="7"><div class="empty">Sin operaciones.</div></td></tr>';return;}
+  tb.innerHTML=ops.map(op=>{
+    let det='';
+    if(op.tipo==='cambio'){
+      const dir=op.dir==='compra'?'🟢 Compra':'🔴 Venta';
+      const pagosStr=(op.pagos&&op.pagos.length)?op.pagos.map(p=>p.forma+' $'+p.monto.toLocaleString('es-AR')).join(' + '):'';
+      det=`${dir} ${(op.cantidad||0).toLocaleString('es-AR')} ${op.divisa||''} @ $${(op.precio||0).toLocaleString('es-AR')} = $${(op.totalArs||0).toLocaleString('es-AR')}<br><small style="color:#6b6b80">${pagosStr}</small>`;
+    } else if(op.tipo==='usdt'){
+      det=`${op.usdtTipo} ${op.qty} USDT @ $${(op.precio||0).toLocaleString('es-AR')}`;
+    } else if(op.tipo==='cable'){
+      det=`${op.cableMon} ${(op.cableAmt||0).toLocaleString('es-AR')} → ${op.destino||''}`;
+    } else if(op.tipo==='cuota'){
+      det=`Cuota ${op.numCuota||''} — ${op.deudor||''}`;
+    } else {
+      det=op.desc||'';
+    }
+    const estadoBadge = op.pendiente
+      ? '<span class="badge badge-orange">⏳ Pendiente</span>'
+      : '<span class="badge badge-green">✅ Completa</span>';
+    return `<tr>
+      <td style="color:#6b6b80;white-space:nowrap">${op.fecha||''}</td>
+      <td><span class="badge ${BADGE[op.tipo]}">${TIPOS[op.tipo]}</span></td>
+      <td>${op.cliente||op.deudor||op.desc||'—'}</td>
+      <td style="font-size:11.5px">${det}</td>
+      <td>${estadoBadge}</td>
+      <td style="color:#6b6b80">${op.inversor||'Propio'}</td>
+      <td><button class="btn btn-danger btn-sm" onclick="eliminarOp(${op.id})">Borrar</button></td>
+    </tr>`;
+  }).join('');
+}
+
+function eliminarOp(id){
+  if(!confirm('Eliminar esta operación?'))return;
+  state.operaciones=state.operaciones.filter(o=>o.id!==id);
+  state.pendientes=state.pendientes.filter(p=>p.opId!==id);
+  save();
+  deleteOpRemote(id);
+  deletePendRemote(id);
+  renderHistorial(); renderCaja();
+}
+
+/* ─── PENDIENTES ─── */
+function renderPendientes() {
+  const cont=document.getElementById('pendientes-content');
+  const pends=(state.pendientes||[]).filter(p=>!p.pagado);
+  const pagados=(state.pendientes||[]).filter(p=>p.pagado);
+
+  if(!pends.length && !pagados.length){
+    cont.innerHTML='<div class="empty">Sin pagos pendientes.</div>';
+    return;
+  }
+
+  let h='';
+
+  if(pends.length) {
+    h+='<div class="card-title" style="margin-bottom:12px">Pendientes de pago</div>';
+    pends.forEach(p=>{
+      const esCompra = p.dir==='compra';
+      const totalOrig = p.totalOriginal || p.totalArs;
+      const pagParcial = p.pagadoParcial || 0;
+      const esParcial  = pagParcial > 0 && pagParcial < totalOrig;
+      const montoDeuda = p.totalArs; // siempre es lo que falta
+
+      let desc;
+      if(esCompra) {
+        desc = esParcial
+          ? `Compraste ${(p.cantidad||0).toLocaleString('es-AR')} ${p.divisa} @ $${(p.precio||0).toLocaleString('es-AR')} — pagaste $${pagParcial.toLocaleString('es-AR',{maximumFractionDigits:0})} de $${totalOrig.toLocaleString('es-AR',{maximumFractionDigits:0})}. <strong>Debés $${montoDeuda.toLocaleString('es-AR',{maximumFractionDigits:0})} ARS a ${p.cliente}</strong>`
+          : `Compraste ${(p.cantidad||0).toLocaleString('es-AR')} ${p.divisa} @ $${(p.precio||0).toLocaleString('es-AR')} — <strong>debés $${montoDeuda.toLocaleString('es-AR',{maximumFractionDigits:0})} ARS a ${p.cliente}</strong>`;
+      } else {
+        desc = esParcial
+          ? `Vendiste ${(p.cantidad||0).toLocaleString('es-AR')} ${p.divisa} @ $${(p.precio||0).toLocaleString('es-AR')} — cobrastes $${pagParcial.toLocaleString('es-AR',{maximumFractionDigits:0})} de $${totalOrig.toLocaleString('es-AR',{maximumFractionDigits:0})}. <strong>${p.cliente} te debe $${montoDeuda.toLocaleString('es-AR',{maximumFractionDigits:0})} ARS</strong>`
+          : `Vendiste ${(p.cantidad||0).toLocaleString('es-AR')} ${p.divisa} @ $${(p.precio||0).toLocaleString('es-AR')} — <strong>${p.cliente} te debe $${montoDeuda.toLocaleString('es-AR',{maximumFractionDigits:0})} ARS</strong>`;
+      }
+      h+=`<div class="pendiente-card">
+        <div class="pendiente-header">
+          <span class="pendiente-nombre">⏳ ${p.cliente}</span>
+          <span style="font-size:11px;color:#9090a8">${p.fecha||''}</span>
+        </div>
+        <div class="pendiente-detalle">${desc}</div>
+        ${p.nota?`<div style="font-size:11px;color:#6b6b80;margin-bottom:10px;font-style:italic">📝 ${p.nota}</div>`:''}
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+          <select id="pf-mon-${p.id}" style="padding:6px 10px;font-size:12px;width:auto;background:#13131a;border:1px solid #3a3a48;border-radius:6px;color:#e8e8f0">
+            <option value="ARS efectivo">ARS efectivo</option>
+            <option value="Transferencia">Transferencia</option>
+          </select>
+          <input id="pf-monto-${p.id}" type="number" value="${p.totalArs}" style="padding:6px 10px;font-size:12px;width:140px;background:#13131a;border:1px solid #3a3a48;border-radius:6px;color:#e8e8f0">
+          <button class="btn btn-success btn-sm" onclick="marcarPagado(${p.id})">✅ Marcar como pagado</button>
+          <button class="btn btn-danger btn-sm" onclick="eliminarPendiente(${p.id})">Eliminar</button>
+        </div>
+      </div>`;
+    });
+  }
+
+  if(pagados.length) {
+    h+='<div class="card" style="margin-top:16px"><div class="card-title">Historial de pagos completados</div><div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Operación</th><th>Monto pagado</th><th>Fecha</th></tr></thead><tbody>';
+    pagados.slice().reverse().forEach(p=>{
+      h+=`<tr>
+        <td>${p.cliente}</td>
+        <td>${p.dir==='compra'?'Compra':'Venta'} ${p.cantidad} ${p.divisa}</td>
+        <td style="color:#4ade80">$${(p.montoPagado||p.totalArs||0).toLocaleString('es-AR',{maximumFractionDigits:0})} (${p.monedaPagado||'ARS'})</td>
+        <td style="color:#6b6b80">${p.fechaPagado||p.fecha||''}</td>
+      </tr>`;
+    });
+    h+='</tbody></table></div></div>';
+  }
+
+  cont.innerHTML=h;
+}
+
+function marcarPagado(id) {
+  const p=state.pendientes.find(x=>x.id===id);
+  if(!p)return;
+  const mon=document.getElementById('pf-mon-'+id)?.value||'ARS efectivo';
+  const monto=parseFloat(document.getElementById('pf-monto-'+id)?.value)||p.totalArs;
+  p.pagado=true;
+  p.monedaPagado=mon;
+  p.montoPagado=monto;
+  p.monedaPago=mon;
+  p.monto=monto;
+  p.fechaPagado=new Date().toLocaleDateString('es-AR');
+  save();
+  updatePendRemote(p);
+  renderPendientes(); renderCaja();
+}
+
+function eliminarPendiente(id){
+  if(!confirm('Eliminar este pendiente?'))return;
+  state.pendientes=state.pendientes.filter(p=>p.id!==id);
+  save();
+  deletePendRemote(id);
+  renderPendientes();
+}
+
+/* ─── INVERSORES ─── */
+function guardarInversor() {
+  const nombre=document.getElementById('inv-nombre').value.trim();
+  if(!nombre){alert('Ingresá un nombre.');return;}
+  const capital=parseFloat(document.getElementById('inv-capital').value)||0;
+  const pct=parseFloat(document.getElementById('inv-pct').value)||0;
+  if(!state.inversores) state.inversores=[];
+  const idx=state.inversores.findIndex(i=>i.nombre===nombre);
+  if(idx>=0) state.inversores[idx]={nombre,capital,pct};
+  else state.inversores.push({nombre,capital,pct});
+  save();
+  saveInvRemote({nombre,capital,pct});
+  document.getElementById('inv-nombre').value='';
+  document.getElementById('inv-capital').value='';
+  document.getElementById('inv-pct').value='';
+  renderInversores();
+}
+
+function renderInversores() {
+  const lista=document.getElementById('inv-lista');
+  if(!state.inversores||!state.inversores.length){lista.innerHTML='<div class="empty">Sin inversores.</div>';return;}
+  lista.innerHTML=state.inversores.map(inv=>{
+    const ini=inv.nombre.split(' ').slice(0,2).map(w=>w[0]).join('').toUpperCase();
+    return `<div class="inv-card">
+      <div class="inv-avatar">${ini}</div>
+      <div class="inv-info">
+        <div class="inv-name">${inv.nombre}</div>
+        <div class="inv-detail">Capital: <strong>ARS ${(inv.capital||0).toLocaleString('es-AR')}</strong> &nbsp;·&nbsp; Participación: <strong>${inv.pct||0}%</strong></div>
+        <div class="inv-bar"><div class="inv-bar-fill" style="width:${Math.min(inv.pct||0,100)}%"></div></div>
+      </div>
+      <button class="btn btn-danger btn-sm" onclick="eliminarInversor('${inv.nombre}')">Eliminar</button>
+    </div>`;
+  }).join('');
+}
+
+function eliminarInversor(nombre){
+  if(!confirm('Eliminar '+nombre+'?'))return;
+  state.inversores=state.inversores.filter(i=>i.nombre!==nombre);
+  save();
+  deleteInvRemote(nombre);
+  renderInversores();
+}
+
+/* ─── RESUMEN ─── */
+function calcGananciaCambio(ops) {
+  const div={};
+  ops.filter(o=>o.tipo==='cambio'&&o.divisa).forEach(o=>{
+    if(!div[o.divisa]) div[o.divisa]={compras:[],ventas:[]};
+    if(o.dir==='compra') div[o.divisa].compras.push({cant:o.cantidad,precio:o.precio});
+    else                 div[o.divisa].ventas.push({cant:o.cantidad,precio:o.precio});
+  });
+  let ganTotal=0;
+  const detalle=[];
+  Object.entries(div).forEach(([d,data])=>{
+    const tc=data.compras.reduce((a,c)=>a+c.cant,0);
+    const tv=data.ventas.reduce((a,c)=>a+c.cant,0);
+    const costo=data.compras.reduce((a,c)=>a+(c.cant*c.precio),0);
+    const prom=tc>0?costo/tc:0;
+    let gan=0; data.ventas.forEach(v=>{gan+=(v.precio-prom)*v.cant;});
+    ganTotal+=gan;
+    detalle.push({div:d,totalComprado:tc,totalVendido:tv,stock:tc-tv,precioPromedio:prom,ganDiv:gan});
+  });
+  return {ganTotal,detalle};
+}
+
+function poblarAnios() {
+  const sel=document.getElementById('res-anio'); if(!sel)return;
+  const anios=new Set();
+  const hoy=new Date().getFullYear().toString();
+  anios.add(hoy);
+  (state.operaciones||[]).forEach(o=>{
+    if(o.fecha){ const a=o.fecha.includes('-')?o.fecha.split('-')[0]:o.fecha.split('/')[2]; if(a)anios.add(a); }
+  });
+  sel.innerHTML='<option value="">Todos los años</option>'+[...anios].sort().reverse().map(a=>`<option value="${a}" ${a===hoy?'selected':''}>${a}</option>`).join('');
+}
+
+function filtrarPorPeriodo(ops) {
+  const mes=document.getElementById('res-mes')?.value||'';
+  const anio=document.getElementById('res-anio')?.value||'';
+  if(!mes&&!anio)return ops;
+  return ops.filter(o=>{
+    if(!o.fecha)return false;
+    let y='',m='';
+    if(o.fecha.includes('-')){const p=o.fecha.split('-');y=p[0];m=p[1];}
+    else{const p=o.fecha.split('/');y=p[2];m=p[1];}
+    if(anio&&y!==anio)return false;
+    if(mes&&m!==mes)return false;
+    return true;
+  });
+}
+
+function renderResumen() {
+  poblarAnios();
+  const ops=filtrarPorPeriodo(state.operaciones||[]);
+  const invCap=(state.inversores||[]).reduce((a,i)=>a+(i.capital||0),0);
+  const byTipo={}; ops.forEach(o=>{byTipo[o.tipo]=(byTipo[o.tipo]||0)+1;});
+  const {ganTotal:ganCambio,detalle}=calcGananciaCambio(ops);
+  const ganOtras=ops.filter(o=>o.tipo!=='cambio').reduce((a,o)=>a+(parseFloat(o.ganancia)||0),0);
+  const ganTotal=ganCambio+ganOtras;
+  const mes=document.getElementById('res-mes')?.value||'';
+  const anio=document.getElementById('res-anio')?.value||'';
+  const periodoLabel=(mes||anio)?((mes?MESES[parseInt(mes)]:'')+' '+(anio||'')).trim():'Todo el período';
+
+  // Pendientes
+  const pends=(state.pendientes||[]).filter(p=>!p.pagado);
+
+  let h=`<div style="font-size:12px;color:#6b6b80;margin-bottom:12px;text-transform:uppercase;letter-spacing:.5px">
+    Período: <strong style="color:#a89fff">${periodoLabel}</strong> · ${ops.length} operaciones
+  </div>`;
+
+  h+=`<div class="metric-grid">
+    <div class="metric"><div class="metric-label">Ganancia total</div><div class="metric-value green">$${ganTotal.toLocaleString('es-AR',{maximumFractionDigits:0})}</div></div>
+    <div class="metric"><div class="metric-label">Ganancia cambios</div><div class="metric-value green">$${ganCambio.toLocaleString('es-AR',{maximumFractionDigits:0})}</div></div>
+    <div class="metric"><div class="metric-label">Otras ganancias</div><div class="metric-value green">$${ganOtras.toLocaleString('es-AR',{maximumFractionDigits:0})}</div></div>
+    <div class="metric"><div class="metric-label">Capital inversores</div><div class="metric-value amber">$${invCap.toLocaleString('es-AR',{maximumFractionDigits:0})}</div></div>
+  </div>`;
+
+  // Pendientes en resumen
+  if(pends.length) {
+    h+='<div class="card" style="border-color:#4a3a10"><div class="card-title" style="color:#f59e0b">⏳ Deudas pendientes</div><div class="table-wrap"><table><thead><tr><th>Cliente</th><th>Operación</th><th>Deuda</th><th>Fecha</th><th>Nota</th></tr></thead><tbody>';
+    pends.forEach(p=>{
+      const esCompra=p.dir==='compra';
+      const deudaDesc = esCompra
+        ? `Vos debés $${(p.totalArs||0).toLocaleString('es-AR',{maximumFractionDigits:0})} ARS`
+        : `${p.cliente} te debe $${(p.totalArs||0).toLocaleString('es-AR',{maximumFractionDigits:0})} ARS`;
+      const deudaColor = esCompra ? 'color:#f87171' : 'color:#f59e0b';
+      h+=`<tr>
+        <td style="font-weight:500">${p.cliente}</td>
+        <td>${esCompra?'🟢 Compra':'🔴 Venta'} ${(p.cantidad||0).toLocaleString('es-AR')} ${p.divisa}</td>
+        <td style="${deudaColor};font-weight:600">${deudaDesc}</td>
+        <td style="color:#6b6b80">${p.fecha||''}</td>
+        <td style="color:#9090a8;font-style:italic">${p.nota||'—'}</td>
+      </tr>`;
+    });
+    h+='</tbody></table></div></div>';
+  }
+
+  if(detalle.length) {
+    h+='<div class="card"><div class="card-title">Posición por divisa</div><div class="table-wrap"><table><thead><tr><th>Divisa</th><th>Comprado</th><th>Vendido</th><th>Stock</th><th>Precio prom. compra</th><th>Ganancia ARS</th></tr></thead><tbody>';
+    detalle.forEach(d=>{
+      const col=d.ganDiv>=0?'color:#4ade80':'color:#f87171';
+      h+=`<tr>
+        <td style="font-weight:600">${d.div}</td>
+        <td>${d.totalComprado.toLocaleString('es-AR')}</td>
+        <td>${d.totalVendido.toLocaleString('es-AR')}</td>
+        <td style="font-weight:500">${d.stock.toLocaleString('es-AR')}</td>
+        <td>$${d.precioPromedio.toLocaleString('es-AR',{maximumFractionDigits:0})}</td>
+        <td style="${col};font-weight:600">$${d.ganDiv.toLocaleString('es-AR',{maximumFractionDigits:0})}</td>
+      </tr>`;
+    });
+    h+='</tbody></table></div></div>';
+  } else {
+    h+='<div class="card"><div class="empty">Sin operaciones de cambio en este período.</div></div>';
+  }
+
+  h+='<div class="card"><div class="card-title">Operaciones por tipo</div><div class="metric-grid">';
+  Object.entries(byTipo).forEach(([t,c])=>{ h+=`<div class="metric"><div class="metric-label">${TIPOS[t]||t}</div><div class="metric-value">${c}</div></div>`; });
+  if(!Object.keys(byTipo).length) h+='<div class="empty">Sin operaciones en este período.</div>';
+  h+='</div></div>';
+
+  document.getElementById('resumen-content').innerHTML=h;
+}
+
+/* ─── CONFIG ─── */
+function mostrarConfig() {
+  document.getElementById('config-url').value = localStorage.getItem('fin_script_url')||'';
+  document.getElementById('config-modal').style.display='block';
+  document.getElementById('config-test-msg').textContent='';
+}
+
+async function guardarConfig() {
+  const url = document.getElementById('config-url').value.trim();
+  if(!url){ alert('Ingresá la URL.'); return; }
+  localStorage.setItem('fin_script_url', url);
+  document.getElementById('config-test-msg').textContent='Probando conexión...';
+  document.getElementById('config-test-msg').style.color='#9090a8';
+  // Update SCRIPT_URL in scope
+  try {
+    const res = await fetch(url+'?action=loadAll', {method:'POST', body:JSON.stringify({action:'loadAll'})});
+    const data = await res.json();
+    if(data.ok) {
+      document.getElementById('config-test-msg').innerHTML='<span style="color:#4ade80">✅ Conexión exitosa. Cargando datos...</span>';
+      setTimeout(()=>{
+        document.getElementById('config-modal').style.display='none';
+        location.reload();
+      }, 1500);
+    } else {
+      document.getElementById('config-test-msg').innerHTML='<span style="color:#f87171">❌ Error: '+data.error+'</span>';
+    }
+  } catch(e) {
+    document.getElementById('config-test-msg').innerHTML='<span style="color:#f87171">❌ No se pudo conectar. Verificá la URL.</span>';
+  }
+}
+
+/* ─── INIT ─── */
+load();
+renderCaja();
+renderOpForm();
+agregarPago();
+document.getElementById('op-fecha').value = new Date().toISOString().split('T')[0];
+// Auto-sync with Google Sheets on load
+if(localStorage.getItem('fin_script_url')) {
+  syncLoad().then(()=>{ renderCaja(); });
+} else {
+  const el=document.getElementById('sync-status');
+  if(el){ el.textContent='Sin Google Sheets — modo local'; el.style.color='#6b6b80'; }
+}
+
+// Override switchTab to also update bottom nav
+const _origSwitch = switchTab;
+window.switchTab = function(t) {
+  _origSwitch(t);
+  // update bottom nav
+  document.querySelectorAll('.b-item').forEach((el,i) => {
+    el.classList.toggle('active', ['caja','operaciones','historial','pendientes','resumen'][i]===t);
+  });
+  // update sidebar
+  document.querySelectorAll('.s-item').forEach((el,i) => {
+    el.classList.toggle('active', ['caja','operaciones','historial','pendientes','inversores','resumen'][i]===t);
+  });
+};
+</script>
+</body>
+</html>
